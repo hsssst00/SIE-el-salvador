@@ -337,3 +337,31 @@ plan.
 el 2026-11-22 con `make sincronizar-l0` (F7-14), después de que una primera sincronización dejara el commit sin push
 (PR #114). `verificar_l0_fisico` 97/97. Manifiesto y `08_vintages.csv` pasan de 92 a 97 filas; las 92 anteriores no
 cambian.
+
+## Nota del 2026-12-01 — capturas para el nowcast de 2026 (ADR-007 D3, vía manual)
+
+Una pasada de `make raw-rapido` (regla 9) marcó 8 `NUEVO_PERIODO`: `BCR.BALANZA_COMERCIAL`,
+`BCR.INDICES_PRECIOS_COMERCIO_EXTERIOR`, `BCR.IPP`, `BCR.ITCER`, `BCR.IVAE.VIGENTE`,
+`BCR.PANORAMA_SOCIEDADES_DEPOSITO`, `BCR.REMESAS_FAMILIARES_MENSUAL` y `BCR.SPNF_VIGENTE`. Gobierno Central
+Consolidado volvió a dar error al sondear (timeout, como el 2026-11-21). No se corrió `make raw` completo ni
+`planear_d3()` (habría sido una segunda pasada ese día).
+
+Se capturaron solo las tres que alimentan el nowcast (`ejercicios/nowcast_pib_2026/`), llamando a `descargar_*()`
+con `fecha_publicacion = 2026-11-01`. Las condiciones de D3 se comprobaron a mano: (a) `NUEVO_PERIODO` en la pasada de
+hoy; (b) el calendario las anuncia antes de hoy (IVAE el 30 de noviembre; remesas y balanza comercial el 24); (c) es el
+primer vintage de ese período.
+
+- `BCR.IVAE.VIGENTE`: capturada como `BCR.IVAE.VIGENTE.v2026-11` (2026-M08 → 2026-M09; sin vintages intermedios
+  perdidos). El BCR revisó 18 meses ya publicados, con diferencias de hasta 0.3 puntos de índice.
+- `BCR.REMESAS_FAMILIARES_MENSUAL`: capturada como `BCR.REMESAS_FAMILIARES_MENSUAL.v2026-11` (2026-M09 → 2026-M10; sin
+  vintages intermedios perdidos).
+- `BCR.BALANZA_COMERCIAL`: capturada como `BCR.BALANZA_COMERCIAL.v2026-11` (2026-M09 → 2026-M10; sin vintages
+  intermedios perdidos).
+
+Quedan sin capturar y pasan a la ventana de diciembre (1 a 3): `BCR.INDICES_PRECIOS_COMERCIO_EXTERIOR`, `BCR.IPP`,
+`BCR.ITCER`, `BCR.PANORAMA_SOCIEDADES_DEPOSITO`, `BCR.SPNF_VIGENTE` y `BCR.GOBIERNO_CENTRAL_CONSOLIDADO`. La ventana de
+diciembre **no está cumplida**: falta su pasada de `make raw`.
+
+**Almacén y verificación.** Los tres crudos están en el almacén privado de L0 (commit `8bcfd86`), subidos con
+`make sincronizar-l0` (F7-14). `verificar_l0_fisico` 100/100. Manifiesto y `08_vintages.csv` pasan de 97 a 100 filas;
+las 97 anteriores no cambian.

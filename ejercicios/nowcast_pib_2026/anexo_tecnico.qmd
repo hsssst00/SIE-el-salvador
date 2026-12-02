@@ -1,0 +1,291 @@
+---
+title: "Anexo técnico: nowcast del PIB de El Salvador 2026"
+subtitle: "Código de R para reproducir las estimaciones del informe"
+author: "Instituto de Investigaciones Económicas (INVE)"
+date: "2026-11-18"
+lang: es
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    embed-resources: true
+    code-overflow: wrap
+    df-print: kable
+  docx:
+    toc: true
+    number-sections: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+source("config.R", encoding = "UTF-8")          # carga R/funciones.R y R/datos.R
+knitr::read_chunk("R/funciones.R")             # permite mostrar aquí cada función tal como está en el archivo
+tabla <- function(x, dig = 2, ...) knitr::kable(x, digits = dig, row.names = FALSE, format.args = list(big.mark = ","), ...)
+```
+
+# Propósito y cómo reproducir
+
+Este anexo documenta, con el código de R que las produce, todas las cifras del informe del INVE sobre el crecimiento del PIB de El Salvador en 2026. El código que aparece en cada sección es el mismo de `R/funciones.R`, que este documento lee y ejecuta, de modo que el texto y las cifras no pueden quedar desincronizados.
+
+Para reproducirlo:
+
+1. Abra `nowcast_2026_R.Rproj` en RStudio e instale los paquetes con `instalar_paquetes.R` (una sola vez).
+2. Abra este archivo (`anexo_tecnico.qmd`) y pulse **Render**. El documento se genera en HTML y en Word en unos 30 segundos.
+
+Corte de información: **15 de noviembre de 2026**. Todos los insumos están copiados en `datos/`, con su huella sha256:
+
+```{r insumos}
+#| echo: false
+man <- utils::read.csv("datos/manifiesto_insumos.csv")
+tabla(data.frame(archivo = man$archivo, sha256 = paste0(substr(man$sha256, 1, 12), "…")))
+```
+
+# Datos y convenciones
+
+Cada serie se guarda como una tabla con dos columnas: `t`, un entero que identifica el período, y `v`, el valor. Para los trimestres, $t = 4\cdot\text{año} + (\text{trimestre} - 1)$; para los meses, $t = 12\cdot\text{año} + (\text{mes} - 1)$. Así, restar 4 a `t` da el mismo trimestre del año anterior. Los años 2020 y 2021 (pandemia y rebote) se excluyen de toda estimación.
+
+```{r utilidades}
+```
+
+Los archivos del BCR vienen en formato ancho (una fila por serie y una columna por período). Las funciones de lectura ubican la fila por su nombre y la convierten en una serie:
+
+```{r lectura}
+```
+
+```{r datos}
+d <- cargar_datos()
+c(trimestres_PIB = nrow(d$sa), ultimo_PIB = lab_q(max(d$sa$t)),
+  meses_IVAE = nrow(d$ivae), ultimo_IVAE = sprintf("%d-%02d", max(d$ivae$t) %/% 12, max(d$ivae$t) %% 12 + 1))
+```
+
+## Regla del crecimiento anual
+
+El BCR calcula el crecimiento de un año como el promedio de sus cuatro trimestres respecto del promedio del año anterior:
+
+$$
+g_Y = 100\left(\frac{\tfrac14\sum_{q=1}^{4} I_{Y,q}}{\tfrac14\sum_{q=1}^{4} I_{Y-1,q}} - 1\right)
+$$
+
+```{r crec_anual}
+```
+
+```{r control-2025}
+round(crec_anual(d$sa)[c("2023", "2024", "2025")], 2)   # 2025 = 3.90 %, igual al dato oficial
+```
+
+# Borde irregular: completar los indicadores mensuales
+
+A mediados de noviembre, el PIB llega hasta 2026-T2, el IVAE hasta agosto, las remesas y exportaciones hasta septiembre y la demanda eléctrica de la UT hasta octubre. Los meses que faltan hasta diciembre se proyectan con un autorregresivo cuyo orden $p \le 6$ se elige por BIC:
+
+$$
+x_t = c + \sum_{k=1}^{p}\phi_k\, x_{t-k} + u_t, \qquad x_t = \Delta \ln \text{IVAE}_t \ \text{(o } \Delta_{12}\ln \text{ para los demás)}
+$$
+
+```{r ar_bic}
+```
+
+```{r completar}
+```
+
+```{r indicadores}
+#| tbl-cap: "Indicadores mensuales de 2026 (en cursiva, los meses proyectados)"
+out <- nowcast(2026, d, MES_UT, detalle = TRUE, m_ivae = C$m_ivae, m_rem = C$m_rem)
+ind <- out$indicadores
+ult <- c(ivae = per_m(2026, 8), rem = per_m(2026, 9), fob = per_m(2026, 9), ut = per_m(2026, MES_UT))
+mes <- per_m(2026, 1:12)
+tab <- data.frame(mes = c("Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"))
+for (k in names(ind)) {
+  v <- valor(ind[[k]], mes)
+  tab[[k]] <- ifelse(mes > ult[[k]], sprintf("*%.1f*", v), sprintf("%.1f", v))
+}
+tabla(tab)
+```
+
+# Ecuaciones puente
+
+Las tres ecuaciones puente relacionan el PIB trimestral con el promedio trimestral de los indicadores mensuales. Todas se estiman por mínimos cuadrados ordinarios, desde 2005 y excluyendo 2020–2021:
+
+```{r mco}
+```
+
+**Puente trimestral (serie desestacionalizada, SA).**
+$$
+\Delta\ln \text{PIB}^{SA}_t = \alpha + \beta\,\Delta\ln \overline{\text{IVAE}}_t + \varepsilon_t
+$$
+
+```{r puente_qq}
+```
+
+**Puente interanual (serie original, NSA).** Con $y_t = \Delta_4 \ln \text{PIB}^{NSA}_t$ y $x_t = \Delta_4\ln\overline{\text{IVAE}}_t$:
+$$
+y_t = \alpha + \beta_0 x_t + \beta_1 x_{t-1} + \phi\, y_{t-1} + \varepsilon_t
+$$
+
+**Puente con varios indicadores.** Igual al anterior, pero con las tasas interanuales de las remesas reales, las exportaciones FOB y la demanda eléctrica:
+$$
+y_t = \alpha + \beta x_t + \delta_1 \text{rem}_t + \delta_2 \text{fob}_t + \delta_3 \text{ut}_t + \phi\, y_{t-1} + \varepsilon_t
+$$
+
+Para T4 se usa como $y_{t-1}$ el valor estimado para T3, y el nivel se recupera sumando la tasa al logaritmo del mismo trimestre de 2025:
+
+```{r puente_yoy}
+```
+
+```{r coeficientes}
+#| tbl-cap: "Coeficientes estimados de las ecuaciones puente"
+co <- do.call(rbind, lapply(c("PUENTE_IVAE_QQ", "PUENTE_IVAE_YOY", "PUENTE_MULTI"), function(nm) {
+  m <- out$modelos[[nm]]$modelo; s <- summary(m)$coefficients
+  data.frame(modelo = nm, regresor = rownames(s), coef = s[, 1], t = s[, 3], n = stats::nobs(m), R2 = summary(m)$r.squared)
+}))
+tabla(co, 3)
+```
+
+# Modelos de referencia
+
+Para saber si los indicadores aportan información, se comparan las ecuaciones puente con dos modelos que solo usan la historia del PIB: un autorregresivo de la tasa trimestral ($p \le 4$, por BIC) y un paseo aleatorio con deriva igual al promedio de las últimas 20 tasas trimestrales.
+
+```{r ar_pib}
+```
+
+```{r rw_deriva}
+```
+
+# Estimación de 2026
+
+La función `nowcast()` reúne los pasos anteriores con la información disponible a mediados de noviembre de cualquier año $Y$. La estimación central es el promedio simple de las tres ecuaciones puente; esa regla se fijó antes de ver los resultados.
+
+```{r nowcast}
+```
+
+```{r resultados-2026}
+#| tbl-cap: "Estimaciones de 2026 por modelo (%)"
+res <- out$res
+tabla(res[, c("modelo", "base", "g_anual", "yoy_T3", "yoy_T4")])
+```
+
+Dos referencias ayudan a leer el resultado: el *arrastre* (lo que crecería 2026 si T3 y T4 se quedaran en el nivel de T2) y el crecimiento del primer semestre.
+
+```{r arrastre}
+m25 <- mean(valor(d$sa, per_q(2025, 1:4)))
+arrastre <- 100 * (mean(c(valor(d$sa, per_q(2026, 1:2)), rep(valor(d$sa, per_q(2026, 2)), 2))) / m25 - 1)
+s1 <- 100 * (sum(valor(d$nsa, per_q(2026, 1:2))) / sum(valor(d$nsa, per_q(2025, 1:2))) - 1)
+round(c(arrastre = arrastre, primer_semestre = s1), 2)
+```
+
+# Evaluación en pseudo-tiempo real
+
+Para medir la precisión, se repite la estimación de cada año de 2014–2019 y 2022–2025 con la información que habría estado disponible a mediados de noviembre de ese año. Se usan los datos finales, no los publicados en su momento. El intervalo al 90 % es $\hat g \pm 1.645\cdot\text{RMSE}$.
+
+```{r evaluacion}
+#| tbl-cap: "Error de cada modelo en el crecimiento anual (puntos porcentuales)"
+ga <- crec_anual(d$sa)
+ev <- do.call(rbind, lapply(ANIOS_EVAL, function(Y) {
+  r <- nowcast(Y, d, MES_UT, m_ivae = C$m_ivae, m_rem = C$m_rem)
+  data.frame(anio = Y, modelo = r$modelo, error = r$g_anual - ga[[as.character(Y)]])
+}))
+met <- stats::aggregate(error ~ modelo, ev, function(e) c(RMSE = sqrt(mean(e^2)), MAE = mean(abs(e)), sesgo = mean(e)))
+met <- data.frame(modelo = met$modelo, met$error); met <- met[order(met$RMSE), ]
+tabla(met, 3)
+```
+
+```{r intervalo}
+cen <- res$g_anual[res$modelo == "CENTRAL"]; rmse_c <- met$RMSE[met$modelo == "CENTRAL"]
+round(c(central = cen, ic90_inf = cen - 1.645 * rmse_c, ic90_sup = cen + 1.645 * rmse_c), 2)
+```
+
+**Advertencia.** En la serie final del BCR, el IVAE trimestral de cada sector coincide con el valor agregado del PIB, de modo que la evaluación con datos finales tiende a ser optimista. La sección siguiente mide la estimación con las publicaciones reales.
+
+# Evolución en tiempo real
+
+Se repite la estimación con las publicaciones del PIB y del IVAE disponibles en tres momentos de 2026. Solo se usan los dos puentes basados en el IVAE, porque no se guardaron versiones anteriores de los demás indicadores.
+
+```{r tiempo-real}
+#| tbl-cap: "Crecimiento estimado de 2026 según la información disponible (%)"
+momentos <- data.frame(momento = c("Fines de agosto", "Inicios de octubre", "Mediados de noviembre"),
+                       pib = c("2026-08-06", "2026-10-01", "2026-10-01"),
+                       ivae = c("2026-08-25", "2026-10-01", "2026-11-02"))
+archivo <- function(tipo, fecha) file.path("datos", paste0("BCR_", tipo, "_", fecha, ".xlsx"))
+tr <- do.call(rbind, lapply(seq_len(nrow(momentos)), function(i) {
+  sa  <- leer_pib(archivo("pib_t_indices_volumen_sa", momentos$pib[i]))
+  nsa <- leer_pib(archivo("pib_t_indices_volumen_nsa", momentos$pib[i]))
+  iv  <- completar(leer_ivae(archivo("ivae_vigente", momentos$ivae[i])), per_m(2026, 12), "dlog")
+  fut <- seq(max(sa$t) + 1L, per_q(2026, 4))
+  yi  <- dlog(trim(iv), 4)
+  Xiv <- merge(como_df(yi, "iv"), data.frame(t = yi$t + 1L, iv_l1 = yi$v), by = "t", all.x = TRUE)
+  anual <- function(h, lv) { s2 <- rbind(h, data.frame(t = fut, v = lv)); yr <- anio(s2$t, 4)
+                             100 * (mean(s2$v[yr == 2026]) / mean(s2$v[yr == 2025]) - 1) }
+  g <- c(QQ = anual(sa, puente_qq(sa, trim(iv), fut)$lv), YOY = anual(nsa, puente_yoy(nsa, Xiv, fut)$lv))
+  data.frame(momento = momentos$momento[i], PIB_hasta = lab_q(max(sa$t)), g_QQ = g[["QQ"]], g_YOY = g[["YOY"]], promedio = mean(g))
+}))
+tabla(tr)
+```
+
+# Estimación por actividad económica
+
+Las 20 secciones del PIB se agrupan en las 9 agrupaciones del IVAE, más los impuestos sobre productos netos de subsidios. Cada grupo tiene su ecuación puente trimestral, con el IVAE de su sector (para los impuestos se usa el IVAE total):
+
+```{r grupos_def}
+```
+
+Los índices del BCR son encadenados: cada año se valora a precios del año anterior. Para agregar grupos, cada componente $i$ se pondera por su valor nominal del año anterior $w_{i,Y-1}$ y se enlaza con el promedio del año previo:
+
+$$
+I_{Y,q} = \bar I_{Y-1}\cdot \frac{\sum_i w_{i,Y-1}\, I_{i,Y,q}/\bar I_{i,Y-1}}{\sum_i w_{i,Y-1}}
+$$
+
+```{r encadenar}
+```
+
+```{r grupos}
+```
+
+Antes de usarla, se comprueba que la agregación reproduce el PIB oficial:
+
+```{r validacion-encadenado}
+s <- cargar_sectores()
+pib_rec <- encadenar(s$G$idx, s$G$nom, names(GRUPOS))
+pib_ofi <- structure(data.frame(t = s$SA$t, v = s$SA$PIB), f = 4)
+dif <- crec_anual(pib_rec) - crec_anual(pib_ofi)
+round(max(abs(dif[as.character(2006:2025)])), 4)   # diferencia máxima en puntos porcentuales
+```
+
+```{r nowcast_sect}
+```
+
+```{r sectorial-2026}
+#| tbl-cap: "Peso nominal 2025, crecimiento estimado 2026 y aporte al crecimiento del PIB"
+r26 <- nowcast_sect(2026, s$G, s$ivs, C$m_ivae)$res
+ps <- subset(r26, modelo == "PUENTE_SECT")
+ps <- ps[order(ps$grupo == "PIB", -ps$contrib), ]
+tabla(data.frame(grupo = ps$grupo, peso_pct = 100 * ps$peso, crecimiento = ps$g_anual, aporte_pts = ps$contrib,
+                 yoy_T3 = ps$yoy_T3, yoy_T4 = ps$yoy_T4))
+```
+
+El aporte de cada grupo es su peso nominal de 2025 por su crecimiento estimado; la suma de los aportes coincide con el crecimiento del PIB obtenido por agregación encadenada.
+
+# Verificación
+
+El proyecto incluye la referencia del cálculo original (`referencia_python.json`). Las cifras de este documento deben coincidir con ella:
+
+```{r verificacion}
+ref <- jsonlite::fromJSON("referencia_python.json")
+comp <- data.frame(modelo = names(ref$agregado_2026),
+                   referencia = sapply(ref$agregado_2026, `[[`, "g_anual"),
+                   este_documento = res$g_anual[match(names(ref$agregado_2026), res$modelo)])
+comp$diferencia <- comp$este_documento - comp$referencia
+tabla(comp, 4)
+stopifnot(max(abs(comp$diferencia)) < 1e-3)
+```
+
+# Entorno de cálculo
+
+```{r sesion}
+#| echo: false
+pk <- c("readxl", "ggplot2", "openxlsx", "jsonlite", "knitr")
+c(R = R.version.string, sapply(pk, function(p) as.character(utils::packageVersion(p))))
+```

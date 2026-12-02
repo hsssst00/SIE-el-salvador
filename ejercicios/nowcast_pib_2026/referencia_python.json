@@ -1,0 +1,371 @@
+{
+ "agregado_2026": {
+  "PUENTE_IVAE_QQ": {
+   "g_anual": 4.4287,
+   "yoy_T3": 4.1293,
+   "yoy_T4": 3.7885
+  },
+  "PUENTE_IVAE_YOY": {
+   "g_anual": 4.3039,
+   "yoy_T3": 4.1523,
+   "yoy_T4": 3.3175
+  },
+  "PUENTE_MULTI": {
+   "g_anual": 4.7035,
+   "yoy_T3": 5.1118,
+   "yoy_T4": 3.9326
+  },
+  "AR_BIC": {
+   "g_anual": 4.4791,
+   "yoy_T3": 4.2596,
+   "yoy_T4": 3.8576
+  },
+  "RW_DERIVA": {
+   "g_anual": 4.6817,
+   "yoy_T3": 4.5263,
+   "yoy_T4": 4.3897
+  },
+  "CENTRAL": {
+   "g_anual": 4.4787,
+   "yoy_T3": 4.4645,
+   "yoy_T4": 3.6795
+  }
+ },
+ "rmse_agregado": {
+  "PUENTE_IVAE_QQ": 0.2805,
+  "PUENTE_IVAE_YOY": 0.4136,
+  "PUENTE_MULTI": 0.4004,
+  "AR_BIC": 0.3302,
+  "RW_DERIVA": 0.3199,
+  "CENTRAL": 0.3518
+ },
+ "sectorial_2026": [
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "AGRO",
+   "peso": 0.044,
+   "g_anual": -0.756,
+   "contrib": -0.0333,
+   "yoy_T3": -0.7624,
+   "yoy_T4": -0.7671
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "IPI",
+   "peso": 0.1626,
+   "g_anual": 3.6178,
+   "contrib": 0.5883,
+   "yoy_T3": 3.5416,
+   "yoy_T4": 3.2059
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "CONSTRUCCION",
+   "peso": 0.0822,
+   "g_anual": 9.3696,
+   "contrib": 0.7702,
+   "yoy_T3": 7.2226,
+   "yoy_T4": 5.8809
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "COMERCIO_TRANSP_ALOJ",
+   "peso": 0.1849,
+   "g_anual": 4.1525,
+   "contrib": 0.7677,
+   "yoy_T3": 4.1406,
+   "yoy_T4": 2.8883
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "INFO_COM",
+   "peso": 0.0273,
+   "g_anual": 4.2435,
+   "contrib": 0.1158,
+   "yoy_T3": 4.8943,
+   "yoy_T4": 4.0372
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "FINANCIERAS",
+   "peso": 0.0746,
+   "g_anual": 3.8494,
+   "contrib": 0.2871,
+   "yoy_T3": 3.0966,
+   "yoy_T4": 3.9635
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "INMOBILIARIAS",
+   "peso": 0.0602,
+   "g_anual": 4.5937,
+   "contrib": 0.2766,
+   "yoy_T3": 5.1939,
+   "yoy_T4": 3.8969
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "PROF_ADMIN_OTROS",
+   "peso": 0.0952,
+   "g_anual": 2.3617,
+   "contrib": 0.2248,
+   "yoy_T3": 1.0681,
+   "yoy_T4": 2.1764
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "GOB_EDU_SALUD",
+   "peso": 0.1465,
+   "g_anual": 5.2625,
+   "contrib": 0.7712,
+   "yoy_T3": 7.3831,
+   "yoy_T4": 4.8169
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "IMPUESTOS",
+   "peso": 0.1224,
+   "g_anual": 5.7385,
+   "contrib": 0.7026,
+   "yoy_T3": 3.3408,
+   "yoy_T4": 6.8999
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "PIB",
+   "peso": 1.0,
+   "g_anual": 4.4711,
+   "contrib": 4.4711,
+   "yoy_T3": 4.1668,
+   "yoy_T4": 3.9132
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "AGRO",
+   "peso": 0.044,
+   "g_anual": -0.7272,
+   "contrib": -0.032,
+   "yoy_T3": -0.6659,
+   "yoy_T4": -0.7485
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "IPI",
+   "peso": 0.1626,
+   "g_anual": 2.9827,
+   "contrib": 0.485,
+   "yoy_T3": 2.2143,
+   "yoy_T4": 2.026
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "CONSTRUCCION",
+   "peso": 0.0822,
+   "g_anual": 10.2798,
+   "contrib": 0.845,
+   "yoy_T3": 8.8448,
+   "yoy_T4": 7.7756
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "COMERCIO_TRANSP_ALOJ",
+   "peso": 0.1849,
+   "g_anual": 3.7913,
+   "contrib": 0.701,
+   "yoy_T3": 3.3541,
+   "yoy_T4": 2.2497
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "INFO_COM",
+   "peso": 0.0273,
+   "g_anual": 4.7831,
+   "contrib": 0.1305,
+   "yoy_T3": 5.8163,
+   "yoy_T4": 5.2656
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "FINANCIERAS",
+   "peso": 0.0746,
+   "g_anual": 4.1402,
+   "contrib": 0.3088,
+   "yoy_T3": 3.6594,
+   "yoy_T4": 4.5477
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "INMOBILIARIAS",
+   "peso": 0.0602,
+   "g_anual": 4.4724,
+   "contrib": 0.2693,
+   "yoy_T3": 4.9401,
+   "yoy_T4": 3.6695
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "PROF_ADMIN_OTROS",
+   "peso": 0.0952,
+   "g_anual": 2.787,
+   "contrib": 0.2653,
+   "yoy_T3": 2.1566,
+   "yoy_T4": 2.7719
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "GOB_EDU_SALUD",
+   "peso": 0.1465,
+   "g_anual": 5.3295,
+   "contrib": 0.781,
+   "yoy_T3": 7.8378,
+   "yoy_T4": 4.642
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "IMPUESTOS",
+   "peso": 0.1224,
+   "g_anual": 4.9243,
+   "contrib": 0.6029,
+   "yoy_T3": 1.6147,
+   "yoy_T4": 5.4429
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "PIB",
+   "peso": 1.0,
+   "g_anual": 4.3569,
+   "contrib": 4.3569,
+   "yoy_T3": 3.9483,
+   "yoy_T4": 3.6807
+  }
+ ],
+ "tiempo_real": {
+  "agosto": {
+   "g_QQ": 4.1993,
+   "g_YOY": 4.3235,
+   "promedio": 4.2614
+  },
+  "octubre": {
+   "g_QQ": 4.4186,
+   "g_YOY": 4.2926,
+   "promedio": 4.3556
+  },
+  "noviembre": {
+   "g_QQ": 4.4287,
+   "g_YOY": 4.3039,
+   "promedio": 4.3663
+  }
+ },
+ "rmse_sectorial": [
+  {
+   "modelo": "AR_SECT",
+   "grupo": "AGRO",
+   "err": 0.9376
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "COMERCIO_TRANSP_ALOJ",
+   "err": 0.7542
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "CONSTRUCCION",
+   "err": 3.1678
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "FINANCIERAS",
+   "err": 1.2028
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "GOB_EDU_SALUD",
+   "err": 0.8106
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "IMPUESTOS",
+   "err": 2.5213
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "INFO_COM",
+   "err": 1.1072
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "INMOBILIARIAS",
+   "err": 0.5492
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "IPI",
+   "err": 0.6662
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "PIB",
+   "err": 0.3291
+  },
+  {
+   "modelo": "AR_SECT",
+   "grupo": "PROF_ADMIN_OTROS",
+   "err": 1.101
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "AGRO",
+   "err": 0.6167
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "COMERCIO_TRANSP_ALOJ",
+   "err": 0.4587
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "CONSTRUCCION",
+   "err": 1.4993
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "FINANCIERAS",
+   "err": 0.6819
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "GOB_EDU_SALUD",
+   "err": 0.5296
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "IMPUESTOS",
+   "err": 2.0456
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "INFO_COM",
+   "err": 0.5579
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "INMOBILIARIAS",
+   "err": 0.5103
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "IPI",
+   "err": 0.4788
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "PIB",
+   "err": 0.2776
+  },
+  {
+   "modelo": "PUENTE_SECT",
+   "grupo": "PROF_ADMIN_OTROS",
+   "err": 0.7862
+  }
+ ]
+}
