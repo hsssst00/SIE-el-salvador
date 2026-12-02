@@ -1,0 +1,3 @@
+# Insumos copiados de L0/L3 (ADR-008: no se redistribuyen). Se versionan solo los manifiestos con sha256.
+datos/*
+!datos/manifiesto_insumos_*.csv
